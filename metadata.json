@@ -1,0 +1,6 @@
+{
+  "name": "CODE*LAB — 115 Coding Practice Problems",
+  "description": "Offline-ready 115-problem coding practice platform in Python, Java, and JavaScript with starter templates, sample and hidden tests, and solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

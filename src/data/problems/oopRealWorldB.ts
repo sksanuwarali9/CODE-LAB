@@ -1,0 +1,667 @@
+import type {Problem} from '../../types/problem';
+import {makeJavaWithHelpers, makeSolutions, makeTemplates} from './helpers';
+
+function makeOopTemplates(
+  py: string,
+  javaHelpers: string,
+  javaMain: string,
+  js: string,
+) {
+  return {
+    python: py.trim(),
+    java: makeJavaWithHelpers(javaHelpers, javaMain),
+    javascript: js.trim(),
+  };
+}
+
+function makeOopSolutions(
+  py: string,
+  javaHelpers: string,
+  javaMain: string,
+  js: string,
+) {
+  return makeOopTemplates(py, javaHelpers, javaMain, js);
+}
+
+export const oopRealWorldBProblems: Problem[] = [
+  // =========================================================================
+  // REAL-WORLD POLYMORPHISM & ABSTRACTION (226–234) — 9 Problems
+  // =========================================================================
+  {
+    id: 226,
+    slug: 'oop-real-discount-strategy',
+    title: 'E-Commerce Discount Strategy Pattern',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Strategy Pattern',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Implement interchangeable discount strategies: FLAT (subtract value, min 0), PERCENT (subtract pct%), and NONE (no discount). Read strategy, value, and cart price; print final price to 2 decimals.',
+    inputFormat: 'One line: "<FLAT|PERCENT|NONE> <val> <price>".',
+    outputFormat: 'One line: final price rounded to 2 decimals.',
+    templates: makeOopTemplates(
+      `# E-Commerce Discount Strategy Pattern\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: E-Commerce Discount Strategy Pattern`,
+      `// E-Commerce Discount Strategy Pattern\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Discount:\n    def apply(self, price): return price\nclass FlatDiscount(Discount):\n    def __init__(self, v): self.v = v\n    def apply(self, price): return max(0.0, price - self.v)\nclass PercentDiscount(Discount):\n    def __init__(self, v): self.v = v\n    def apply(self, price): return price * (1.0 - self.v / 100.0)\n\nmode, v, price = input().split()\nv = float(v)\nprice = float(price)\nstrat = FlatDiscount(v) if mode == "FLAT" else (PercentDiscount(v) if mode == "PERCENT" else Discount())\nprint(f"{strat.apply(price):.2f}")`,
+      `interface Discount { double apply(double price); }\nstatic class NoDiscount implements Discount { public double apply(double price) { return price; } }\nstatic class FlatDiscount implements Discount {\n    double v; FlatDiscount(double v) { this.v = v; }\n    public double apply(double price) { return Math.max(0.0, price - v); }\n}\nstatic class PercentDiscount implements Discount {\n    double v; PercentDiscount(double v) { this.v = v; }\n    public double apply(double price) { return price * (1.0 - v / 100.0); }\n}`,
+      `String mode = sc.next(); double v = sc.nextDouble(); double price = sc.nextDouble();\nDiscount strat = mode.equals("FLAT") ? new FlatDiscount(v) : mode.equals("PERCENT") ? new PercentDiscount(v) : new NoDiscount();\nSystem.out.println(String.format("%.2f", strat.apply(price)));`,
+      `class Discount { apply(price) { return price; } }\nclass FlatDiscount extends Discount {\n  constructor(v) { super(); this.v = v; }\n  apply(price) { return Math.max(0, price - this.v); }\n}\nclass PercentDiscount extends Discount {\n  constructor(v) { super(); this.v = v; }\n  apply(price) { return price * (1 - this.v / 100); }\n}\nconst [mode, v, p] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\nconst strat = mode === 'FLAT' ? new FlatDiscount(Number(v)) : mode === 'PERCENT' ? new PercentDiscount(Number(v)) : new Discount();\nconsole.log(strat.apply(Number(p)).toFixed(2));`,
+    ),
+    explanation: 'The Strategy pattern swaps pricing rules at runtime without conditional clutter inside checkout logic.',
+    tests: [
+      {input: 'FLAT 100 550', expected: '450.00'},
+      {input: 'PERCENT 20 500', expected: '400.00'},
+      {input: 'FLAT 900 500', expected: '0.00', hidden: true},
+    ],
+  },
+  {
+    id: 227,
+    slug: 'oop-real-notification-dispatcher',
+    title: 'Multi-Channel Notification Dispatcher',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Polymorphic Dispatch',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Dispatch one message across N channels (EMAIL, SMS, PUSH) using a shared send(msg) method. Print "[EMAIL] <msg>", "[SMS] <msg>", or "[PUSH] <msg>".',
+    inputFormat: 'Line 1: message. Line 2: space-separated channels.',
+    outputFormat: 'One line per channel.',
+    templates: makeOopTemplates(
+      `# Multi-Channel Notification Dispatcher\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: Multi-Channel Notification Dispatcher`,
+      `// Multi-Channel Notification Dispatcher\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Notifier:\n    def send(self, msg): return msg\nclass Email(Notifier):\n    def send(self, msg): return f"[EMAIL] {msg}"\nclass SMS(Notifier):\n    def send(self, msg): return f"[SMS] {msg}"\nclass Push(Notifier):\n    def send(self, msg): return f"[PUSH] {msg}"\n\nmsg = input().strip()\nfor ch in input().split():\n    n = Email() if ch == "EMAIL" else (SMS() if ch == "SMS" else Push())\n    print(n.send(msg))`,
+      `interface Notifier { String send(String msg); }\nstatic class Email implements Notifier { public String send(String msg) { return "[EMAIL] " + msg; } }\nstatic class SMS implements Notifier { public String send(String msg) { return "[SMS] " + msg; } }\nstatic class Push implements Notifier { public String send(String msg) { return "[PUSH] " + msg; } }`,
+      `String msg = sc.nextLine().trim();\nString[] chs = sc.nextLine().trim().split("\\\\s+");\nfor (int i = 0; i < chs.length; i++) {\n    String ch = chs[i];\n    Notifier n = ch.equals("EMAIL") ? new Email() : ch.equals("SMS") ? new SMS() : new Push();\n    System.out.println(n.send(msg));\n}`,
+      `class Notifier { send(msg) { return msg; } }\nclass Email extends Notifier { send(msg) { return \`[EMAIL] \${msg}\`; } }\nclass SMS extends Notifier { send(msg) { return \`[SMS] \${msg}\`; } }\nclass Push extends Notifier { send(msg) { return \`[PUSH] \${msg}\`; } }\nconst lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst msg = lines[0].trim();\nfor (const ch of lines[1].trim().split(/\\s+/)) {\n  const n = ch === 'EMAIL' ? new Email() : ch === 'SMS' ? new SMS() : new Push();\n  console.log(n.send(msg));\n}`,
+    ),
+    explanation: 'Every notification channel obeys the same send(msg) interface so broadcasters iterate uniformly over all channels.',
+    tests: [
+      {input: 'Order shipped\nEMAIL SMS PUSH', expected: '[EMAIL] Order shipped\n[SMS] Order shipped\n[PUSH] Order shipped'},
+      {input: 'OTP 9921\nSMS', expected: '[SMS] OTP 9921', hidden: true},
+    ],
+  },
+  {
+    id: 228,
+    slug: 'oop-real-gst-tax-polymorphism',
+    title: 'GST Tax Calculator Polymorphism',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Tax Policies',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Compute total bill with polymorphic GST classes: FOOD (5%), TECH (18%), ESSENTIAL (0%). Read N items ("<CAT> <price>") and print grand total rounded to 2 decimals.',
+    inputFormat: 'Line 1: N. Next N lines: "<FOOD|TECH|ESSENTIAL> <price>".',
+    outputFormat: 'One line: grand total to 2 decimals.',
+    templates: makeOopTemplates(
+      `# GST Tax Calculator Polymorphism\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: GST Tax Calculator Polymorphism`,
+      `// GST Tax Calculator Polymorphism\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class TaxItem:\n    def __init__(self, price): self.price = price\n    def total(self): return self.price\nclass Food(TaxItem):\n    def total(self): return self.price * 1.05\nclass Tech(TaxItem):\n    def total(self): return self.price * 1.18\n\nn = int(input().strip())\nans = 0.0\nfor _ in range(n):\n    c, p = input().split()\n    pr = float(p)\n    item = Food(pr) if c == "FOOD" else (Tech(pr) if c == "TECH" else TaxItem(pr))\n    ans += item.total()\nprint(f"{ans:.2f}")`,
+      `static class TaxItem { double price; TaxItem(double price) { this.price = price; } double total() { return price; } }\nstatic class Food extends TaxItem { Food(double price) { super(price); } @Override double total() { return price * 1.05; } }\nstatic class Tech extends TaxItem { Tech(double price) { super(price); } @Override double total() { return price * 1.18; } }`,
+      `int n = sc.nextInt();\ndouble ans = 0.0;\nfor (int i = 0; i < n; i++) {\n    String c = sc.next(); double pr = sc.nextDouble();\n    TaxItem item = c.equals("FOOD") ? new Food(pr) : c.equals("TECH") ? new Tech(pr) : new TaxItem(pr);\n    ans += item.total();\n}\nSystem.out.println(String.format("%.2f", ans));`,
+      `class TaxItem { constructor(price) { this.price = price; } total() { return this.price; } }\nclass Food extends TaxItem { total() { return this.price * 1.05; } }\nclass Tech extends TaxItem { total() { return this.price * 1.18; } }\nconst lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = parseInt(lines[0], 10);\nlet ans = 0;\nfor (let i = 0; i < n; i++) {\n  const [c, p] = lines[1 + i].trim().split(/\\s+/);\n  const pr = Number(p);\n  const item = c === 'FOOD' ? new Food(pr) : c === 'TECH' ? new Tech(pr) : new TaxItem(pr);\n  ans += item.total();\n}\nconsole.log(ans.toFixed(2));`,
+    ),
+    explanation: 'New GST slabs can be added as new subclasses without changing the checkout summation loop.',
+    tests: [
+      {input: '3\nFOOD 100\nTECH 1000\nESSENTIAL 200', expected: '1485.00'},
+      {input: '2\nFOOD 200\nESSENTIAL 50', expected: '260.00', hidden: true},
+    ],
+  },
+  {
+    id: 229,
+    slug: 'oop-real-file-exporter',
+    title: 'Report Exporter Contract (CSV, HTML, TXT)',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Interface Contract',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Format a key-value pair using an Exporter contract: CSV -> "<k>,<v>", HTML -> "<p><k>: <v></p>", TXT -> "<k> = <v>".',
+    inputFormat: 'One line: "<CSV|HTML|TXT> <key> <value>".',
+    outputFormat: 'One formatted line.',
+    templates: makeOopTemplates(
+      `# Report Exporter Contract (CSV, HTML, TXT)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: Report Exporter Contract (CSV, HTML, TXT)`,
+      `// Report Exporter Contract (CSV, HTML, TXT)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Exporter:\n    def export(self, k, v): return ""\nclass CsvExp(Exporter):\n    def export(self, k, v): return f"{k},{v}"\nclass HtmlExp(Exporter):\n    def export(self, k, v): return f"<p>{k}: {v}</p>"\nclass TxtExp(Exporter):\n    def export(self, k, v): return f"{k} = {v}"\n\nfmt, k, v = input().split()\nexp = CsvExp() if fmt == "CSV" else (HtmlExp() if fmt == "HTML" else TxtExp())\nprint(exp.export(k, v))`,
+      `interface Exporter { String export(String k, String v); }\nstatic class CsvExp implements Exporter { public String export(String k, String v) { return k + "," + v; } }\nstatic class HtmlExp implements Exporter { public String export(String k, String v) { return "<p>" + k + ": " + v + "</p>"; } }\nstatic class TxtExp implements Exporter { public String export(String k, String v) { return k + " = " + v; } }`,
+      `String fmt = sc.next(); String k = sc.next(); String v = sc.next();\nExporter exp = fmt.equals("CSV") ? new CsvExp() : fmt.equals("HTML") ? new HtmlExp() : new TxtExp();\nSystem.out.println(exp.export(k, v));`,
+      `class Exporter { export() { return ''; } }\nclass CsvExp extends Exporter { export(k, v) { return \`\${k},\${v}\`; } }\nclass HtmlExp extends Exporter { export(k, v) { return \`<p>\${k}: \${v}</p>\`; } }\nclass TxtExp extends Exporter { export(k, v) { return \`\${k} = \${v}\`; } }\nconst [fmt, k, v] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\nconst exp = fmt === 'CSV' ? new CsvExp() : fmt === 'HTML' ? new HtmlExp() : new TxtExp();\nconsole.log(exp.export(k, v));`,
+    ),
+    explanation: 'Separating data extraction from Exporter formatters makes adding JSON or PDF exporters effortless.',
+    tests: [
+      {input: 'CSV score 95', expected: 'score,95'},
+      {input: 'HTML user Asha', expected: '<p>user: Asha</p>'},
+      {input: 'TXT env prod', expected: 'env = prod', hidden: true},
+    ],
+  },
+  {
+    id: 230,
+    slug: 'oop-real-media-player',
+    title: 'Media Player Interface (Audio vs Video)',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Playable Interface',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Model Audio and Video implementing play() and pause(). Read media type ("AUDIO" or "VIDEO"), title, and action ("PLAY" or "PAUSE"). Print "<TYPE> <ACTION>: <title>".',
+    inputFormat: 'Three lines: mediaType, title, action.',
+    outputFormat: 'One line.',
+    templates: makeOopTemplates(
+      `# Media Player Interface (Audio vs Video)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: Media Player Interface (Audio vs Video)`,
+      `// Media Player Interface (Audio vs Video)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Audio:\n    def __init__(self, title): self.title = title\n    def play(self): return f"AUDIO PLAY: {self.title}"\n    def pause(self): return f"AUDIO PAUSE: {self.title}"\nclass Video:\n    def __init__(self, title): self.title = title\n    def play(self): return f"VIDEO PLAY: {self.title}"\n    def pause(self): return f"VIDEO PAUSE: {self.title}"\n\nkind = input().strip()\ntitle = input().strip()\nact = input().strip()\nm = Audio(title) if kind == "AUDIO" else Video(title)\nprint(m.play() if act == "PLAY" else m.pause())`,
+      `interface Playable { String play(); String pause(); }\nstatic class Audio implements Playable {\n    String title; Audio(String title) { this.title = title; }\n    public String play() { return "AUDIO PLAY: " + title; }\n    public String pause() { return "AUDIO PAUSE: " + title; }\n}\nstatic class Video implements Playable {\n    String title; Video(String title) { this.title = title; }\n    public String play() { return "VIDEO PLAY: " + title; }\n    public String pause() { return "VIDEO PAUSE: " + title; }\n}`,
+      `String kind = sc.nextLine().trim();\nString title = sc.nextLine().trim();\nString act = sc.nextLine().trim();\nPlayable m = kind.equals("AUDIO") ? new Audio(title) : new Video(title);\nSystem.out.println(act.equals("PLAY") ? m.play() : m.pause());`,
+      `class Audio { constructor(title) { this.title = title; } play() { return \`AUDIO PLAY: \${this.title}\`; } pause() { return \`AUDIO PAUSE: \${this.title}\`; } }\nclass Video { constructor(title) { this.title = title; } play() { return \`VIDEO PLAY: \${this.title}\`; } pause() { return \`VIDEO PAUSE: \${this.title}\`; } }\nconst lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst m = lines[0].trim() === 'AUDIO' ? new Audio(lines[1].trim()) : new Video(lines[1].trim());\nconsole.log(lines[2].trim() === 'PLAY' ? m.play() : m.pause());`,
+    ),
+    explanation: 'Both Audio and Video fulfill the Playable contract so player controls work identically regardless of media format.',
+    tests: [
+      {input: 'AUDIO\nSunrise.mp3\nPLAY', expected: 'AUDIO PLAY: Sunrise.mp3'},
+      {input: 'VIDEO\nDemo.mp4\nPAUSE', expected: 'VIDEO PAUSE: Demo.mp4', hidden: true},
+    ],
+  },
+  {
+    id: 231,
+    slug: 'oop-real-game-characters',
+    title: 'RPG Character Attack Dispatch',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Game Polymorphism',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Create base Hero(power): Warrior deals power * 2 damage, Mage deals power * 3, Archer deals power + 15. Read a party of heroes and print total damage dealt.',
+    inputFormat: 'Line 1: N. Next N lines: "<WARRIOR|MAGE|ARCHER> <power>".',
+    outputFormat: 'One integer: total party damage.',
+    templates: makeOopTemplates(
+      `# RPG Character Attack Dispatch\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: RPG Character Attack Dispatch`,
+      `// RPG Character Attack Dispatch\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Hero:\n    def __init__(self, power): self.power = power\n    def attack(self): return self.power\nclass Warrior(Hero):\n    def attack(self): return self.power * 2\nclass Mage(Hero):\n    def attack(self): return self.power * 3\nclass Archer(Hero):\n    def attack(self): return self.power + 15\n\nn = int(input().strip())\ndmg = 0\nfor _ in range(n):\n    r, p = input().split()\n    pw = int(p)\n    h = Warrior(pw) if r == "WARRIOR" else (Mage(pw) if r == "MAGE" else Archer(pw))\n    dmg += h.attack()\nprint(dmg)`,
+      `static class Hero { int power; Hero(int power) { this.power = power; } int attack() { return power; } }\nstatic class Warrior extends Hero { Warrior(int power) { super(power); } @Override int attack() { return power * 2; } }\nstatic class Mage extends Hero { Mage(int power) { super(power); } @Override int attack() { return power * 3; } }\nstatic class Archer extends Hero { Archer(int power) { super(power); } @Override int attack() { return power + 15; } }`,
+      `int n = sc.nextInt(); int dmg = 0;\nfor (int i = 0; i < n; i++) {\n    String r = sc.next(); int pw = sc.nextInt();\n    Hero h = r.equals("WARRIOR") ? new Warrior(pw) : r.equals("MAGE") ? new Mage(pw) : new Archer(pw);\n    dmg += h.attack();\n}\nSystem.out.println(dmg);`,
+      `class Hero { constructor(power) { this.power = power; } attack() { return this.power; } }\nclass Warrior extends Hero { attack() { return this.power * 2; } }\nclass Mage extends Hero { attack() { return this.power * 3; } }\nclass Archer extends Hero { attack() { return this.power + 15; } }\nconst t = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\nconst n = Number(t[0]);\nlet dmg = 0;\nfor (let i = 0; i < n; i++) {\n  const r = t[1 + i * 2]; const pw = Number(t[2 + i * 2]);\n  const h = r === 'WARRIOR' ? new Warrior(pw) : r === 'MAGE' ? new Mage(pw) : new Archer(pw);\n  dmg += h.attack();\n}\nconsole.log(dmg);`,
+    ),
+    explanation: 'Game engines call attack() polymorphically on a mixed hero roster without inspecting each hero class.',
+    tests: [
+      {input: '3\nWARRIOR 10\nMAGE 8\nARCHER 5', expected: '64'},
+      {input: '2\nMAGE 12\nARCHER 10', expected: '61', hidden: true},
+    ],
+  },
+  {
+    id: 232,
+    slug: 'oop-real-money-value-object',
+    title: 'Money Value Object (Add & Currency Guard)',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Operator Overloading',
+    lecture: 5,
+    difficulty: 'Medium',
+    description:
+      'Create a Money(amount, currency) value object. Adding two Money objects works only if currencies match; otherwise return "CURRENCY MISMATCH". Print "<CUR> <amount>" to 2 decimals.',
+    inputFormat: 'Two lines: "<amount> <currency>".',
+    outputFormat: 'One line: sum or "CURRENCY MISMATCH".',
+    templates: makeOopTemplates(
+      `# Money Value Object (Add & Currency Guard)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Define helper classes here`,
+      `// Read input with sc and solve: Money Value Object (Add & Currency Guard)`,
+      `// Money Value Object (Add & Currency Guard)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeOopSolutions(
+      `class Money:\n    def __init__(self, amount, cur):\n        self.amount = amount\n        self.cur = cur\n    def __add__(self, other):\n        if self.cur != other.cur:\n            raise ValueError("CURRENCY MISMATCH")\n        return Money(self.amount + other.amount, self.cur)\n\na1, c1 = input().split()\na2, c2 = input().split()\ntry:\n    res = Money(float(a1), c1) + Money(float(a2), c2)\n    print(f"{res.cur} {res.amount:.2f}")\nexcept ValueError as e:\n    print(str(e))`,
+      `static class Money {\n    double amount; String cur;\n    Money(double amount, String cur) { this.amount = amount; this.cur = cur; }\n    Money add(Money other) {\n        if (!cur.equals(other.cur)) throw new IllegalArgumentException("CURRENCY MISMATCH");\n        return new Money(amount + other.amount, cur);\n    }\n}`,
+      `Money m1 = new Money(sc.nextDouble(), sc.next());\nMoney m2 = new Money(sc.nextDouble(), sc.next());\ntry {\n    Money res = m1.add(m2);\n    System.out.println(res.cur + " " + String.format("%.2f", res.amount));\n} catch (IllegalArgumentException e) {\n    System.out.println(e.getMessage());\n}`,
+      `class Money {\n  constructor(amount, cur) { this.amount = amount; this.cur = cur; }\n  add(other) {\n    if (this.cur !== other.cur) throw new Error('CURRENCY MISMATCH');\n    return new Money(this.amount + other.amount, this.cur);\n  }\n}\nconst t = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\ntry {\n  const res = new Money(Number(t[0]), t[1]).add(new Money(Number(t[2]), t[3]));\n  console.log(\`\${res.cur} \${res.amount.toFixed(2)}\`);\n} catch (e) { console.log(e.message); }`,
+    ),
+    explanation: 'Value objects prevent silent financial bugs by rejecting arithmetic between incompatible currencies.',
+    tests: [
+      {input: '120.5 INR\n79.5 INR', expected: 'INR 200.00'},
+      {input: '10 USD\n10 EUR', expected: 'CURRENCY MISMATCH'},
+      {input: '25.25 USD\n14.75 USD', expected: 'USD 40.00', hidden: true},
+    ],
+  },
+  {
+    id: 233,
+    slug: 'oop-real-employee-bonus-filter',
+    title: 'Eligible Bonus Employees (Predicate Filter)',
+    kind: 'WRITE',
+    section: 'FUNCTIONS',
+    module: 'Lambda Map/Filter/Reduce',
+    topic: 'Functional Filter',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Read minimum rating M and N employees ("<name> <rating>"). Keep employees with rating >= M and print their names space-separated (or "NONE").',
+    inputFormat: 'Line 1: M (float). Line 2: N. Next N lines: "<name> <rating>".',
+    outputFormat: 'One line: eligible names or "NONE".',
+    templates: makeTemplates(
+      `# Eligible Bonus Employees (Predicate Filter)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Eligible Bonus Employees (Predicate Filter)`,
+      `// Eligible Bonus Employees (Predicate Filter)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `m = float(input().strip())\nn = int(input().strip())\nnames = []\nfor _ in range(n):\n    nm, r = input().split()\n    if float(r) >= m:\n        names.append(nm)\nprint(" ".join(names) if names else "NONE")`,
+      `double m = sc.nextDouble(); int n = sc.nextInt();\nStringBuilder sb = new StringBuilder();\nfor (int i = 0; i < n; i++) {\n    String nm = sc.next(); double r = sc.nextDouble();\n    if (r >= m) { if (sb.length() > 0) sb.append(" "); sb.append(nm); }\n}\nSystem.out.println(sb.length() > 0 ? sb.toString() : "NONE");`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst m = Number(lines[0]); const n = Number(lines[1]);\nconst out = lines.slice(2, 2 + n).map((l) => l.trim().split(/\\s+/)).filter((p) => Number(p[1]) >= m).map((p) => p[0]);\nconsole.log(out.length ? out.join(' ') : 'NONE');`,
+    ),
+    explanation: 'Predicate filtering cleanly separates eligibility criteria from output formatting.',
+    tests: [
+      {input: '4.0\n3\nAsha 4.5\nBob 3.8\nCara 4.0', expected: 'Asha Cara'},
+      {input: '4.8\n2\nDev 4.1\nIra 4.5', expected: 'NONE', hidden: true},
+    ],
+  },
+  {
+    id: 234,
+    slug: 'oop-real-ticket-priority-enum',
+    title: 'Support Ticket SLA Enum',
+    kind: 'WRITE',
+    section: 'OOP',
+    module: 'Polymorphism & Abstraction',
+    topic: 'Enum Mapping',
+    lecture: 5,
+    difficulty: 'Easy',
+    description:
+      'Map Priority enum levels to SLA response hours: LOW -> 72h, MEDIUM -> 24h, HIGH -> 4h, URGENT -> 1h. Read priority name and print "<PRIORITY>: <hours>h SLA".',
+    inputFormat: 'One line: priority level.',
+    outputFormat: 'One line.',
+    templates: makeTemplates(
+      `# Support Ticket SLA Enum\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Support Ticket SLA Enum`,
+      `// Support Ticket SLA Enum\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `SLA = {"LOW": 72, "MEDIUM": 24, "HIGH": 4, "URGENT": 1}\np = input().strip()\nprint(f"{p}: {SLA[p]}h SLA")`,
+      `String p = sc.nextLine().trim();\nint hrs = p.equals("LOW") ? 72 : p.equals("MEDIUM") ? 24 : p.equals("HIGH") ? 4 : 1;\nSystem.out.println(p + ": " + hrs + "h SLA");`,
+      `const SLA = Object.freeze({ LOW: 72, MEDIUM: 24, HIGH: 4, URGENT: 1 });\nconst p = require('fs').readFileSync(0, 'utf8').trim();\nconsole.log(\`\${p}: \${SLA[p]}h SLA\`);`,
+    ),
+    explanation: 'Enums pair domain constants directly with SLA metadata so helpdesk logic stays explicit and type-safe.',
+    tests: [
+      {input: 'HIGH', expected: 'HIGH: 4h SLA'},
+      {input: 'URGENT', expected: 'URGENT: 1h SLA'},
+      {input: 'LOW', expected: 'LOW: 72h SLA', hidden: true},
+    ],
+  },
+
+  // =========================================================================
+  // REAL-WORLD STANDARD LIBRARIES (235–237) — 3 Problems
+  // =========================================================================
+  {
+    id: 235,
+    slug: 'oop-real-loan-emi-calc',
+    title: 'Home Loan EMI Calculator (math.pow)',
+    kind: 'WRITE',
+    section: 'FUNCTIONS',
+    module: 'Modules & Standard Lib',
+    topic: 'Financial Math',
+    lecture: 6,
+    difficulty: 'Medium',
+    description:
+      'Compute monthly loan EMI using standard formula: EMI = P * r * (1+r)^n / ((1+r)^n - 1), where r = annualRate / (12 * 100). Print EMI rounded to 2 decimals.',
+    inputFormat: 'One line: principal annualRatePercent months.',
+    outputFormat: 'One line: EMI to 2 decimals.',
+    templates: makeTemplates(
+      `# Home Loan EMI Calculator (math.pow)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Home Loan EMI Calculator (math.pow)`,
+      `// Home Loan EMI Calculator (math.pow)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `import math\np, rate, n = map(float, input().split())\nr = rate / 1200.0\nf = math.pow(1.0 + r, n)\nemi = p * r * f / (f - 1.0)\nprint(f"{emi:.2f}")`,
+      `double p = sc.nextDouble(), rate = sc.nextDouble(), n = sc.nextDouble();\ndouble r = rate / 1200.0;\ndouble f = Math.pow(1.0 + r, n);\ndouble emi = p * r * f / (f - 1.0);\nSystem.out.println(String.format("%.2f", emi));`,
+      `const [p, rate, n] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconst r = rate / 1200;\nconst f = Math.pow(1 + r, n);\nconsole.log(((p * r * f) / (f - 1)).toFixed(2));`,
+    ),
+    explanation: 'Using math.pow avoids manual exponentiation loops and accurately compounds monthly interest rates.',
+    tests: [
+      {input: '100000 12 12', expected: '8884.88'},
+      {input: '50000 10 24', expected: '2307.25', hidden: true},
+    ],
+  },
+  {
+    id: 236,
+    slug: 'oop-real-top-ip-counter',
+    title: 'Server Traffic Top IP Detector',
+    kind: 'WRITE',
+    section: 'STRUCTURES',
+    module: 'Dictionaries & Nesting',
+    topic: 'Frequency Counting',
+    lecture: 6,
+    difficulty: 'Easy',
+    description:
+      'Given N IP addresses from an access log, find the IP making the most requests (tie -> lexicographically smallest) and print "<ip> (<count>)".',
+    inputFormat: 'One line: space-separated IP addresses.',
+    outputFormat: 'One line: "<ip> (<count>)".',
+    templates: makeTemplates(
+      `# Server Traffic Top IP Detector\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Server Traffic Top IP Detector`,
+      `// Server Traffic Top IP Detector\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `ips = input().split()\nfreq = {}\nfor ip in ips:\n    freq[ip] = freq.get(ip, 0) + 1\nbest = ""\nbest_c = -1\nfor ip in sorted(freq.keys()):\n    if freq[ip] > best_c:\n        best_c = freq[ip]\n        best = ip\nprint(f"{best} ({best_c})")`,
+      `String[] ips = sc.nextLine().trim().split("\\\\s+");\nArrays.sort(ips);\nString best = ips[0]; int bestC = 0;\nint i = 0;\nwhile (i < ips.length) {\n    int j = i;\n    while (j < ips.length && ips[j].equals(ips[i])) j++;\n    if (j - i > bestC) { bestC = j - i; best = ips[i]; }\n    i = j;\n}\nSystem.out.println(best + " (" + bestC + ")");`,
+      `const ips = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\nconst freq = {};\nfor (const ip of ips) freq[ip] = (freq[ip] || 0) + 1;\nlet best = '', bestC = -1;\nfor (const ip of Object.keys(freq).sort()) if (freq[ip] > bestC) { bestC = freq[ip]; best = ip; }\nconsole.log(\`\${best} (\${bestC})\`);`,
+    ),
+    explanation: 'Frequency counting identifies heavy-hitter IP addresses for rate limiting and security monitoring.',
+    tests: [
+      {input: '10.0.0.1 10.0.0.2 10.0.0.1 10.0.0.3 10.0.0.1', expected: '10.0.0.1 (3)'},
+      {input: '10.0.0.2 10.0.0.1 10.0.0.2 10.0.0.1', expected: '10.0.0.1 (2)', hidden: true},
+    ],
+  },
+  {
+    id: 237,
+    slug: 'oop-real-subscription-status',
+    title: 'SaaS Subscription Expiry Check',
+    kind: 'WRITE',
+    section: 'FUNCTIONS',
+    module: 'Modules & Standard Lib',
+    topic: 'Date Comparison',
+    lecture: 6,
+    difficulty: 'Easy',
+    description:
+      'Read current date and subscription expiry date (YYYY-MM-DD). Print "ACTIVE" if current <= expiry, otherwise "EXPIRED".',
+    inputFormat: 'Two lines: currentDate, expiryDate.',
+    outputFormat: 'One line: "ACTIVE" or "EXPIRED".',
+    templates: makeTemplates(
+      `# SaaS Subscription Expiry Check\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: SaaS Subscription Expiry Check`,
+      `// SaaS Subscription Expiry Check\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `cur = input().strip()\nexp = input().strip()\nprint("ACTIVE" if cur <= exp else "EXPIRED")`,
+      `String cur = sc.nextLine().trim();\nString exp = sc.nextLine().trim();\nSystem.out.println(cur.compareTo(exp) <= 0 ? "ACTIVE" : "EXPIRED");`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconsole.log(lines[0].trim() <= lines[1].trim() ? 'ACTIVE' : 'EXPIRED');`,
+    ),
+    explanation: 'ISO-8601 YYYY-MM-DD strings sort chronologically, making expiry comparisons exact and timezone-safe.',
+    tests: [
+      {input: '2026-05-10\n2026-06-01', expected: 'ACTIVE'},
+      {input: '2026-07-02\n2026-06-30', expected: 'EXPIRED'},
+      {input: '2026-06-01\n2026-06-01', expected: 'ACTIVE', hidden: true},
+    ],
+  },
+
+  // =========================================================================
+  // REAL-WORLD FILES, CSV & JSON (238–241) — 4 Problems
+  // =========================================================================
+  {
+    id: 238,
+    slug: 'oop-real-csv-class-topper',
+    title: 'Student Marks CSV Report (Avg & Topper)',
+    kind: 'WRITE',
+    section: 'FILES_IO',
+    module: 'CSV Processing',
+    topic: 'CSV Analytics',
+    lecture: 7,
+    difficulty: 'Easy',
+    description:
+      'Parse N CSV rows of "name,marks". Print "TOP: <name> (<marks>)" and "AVG: <avg>" rounded to 2 decimals.',
+    inputFormat: 'Line 1: N. Next N lines: "name,marks".',
+    outputFormat: 'Two lines: TOP and AVG.',
+    templates: makeTemplates(
+      `# Student Marks CSV Report (Avg & Topper)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Student Marks CSV Report (Avg & Topper)`,
+      `// Student Marks CSV Report (Avg & Topper)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `n = int(input().strip())\ntop_name = ""\ntop_m = -1\ns = 0.0\nfor _ in range(n):\n    nm, mk = input().strip().split(",")\n    m = int(mk)\n    s += m\n    if m > top_m:\n        top_m = m\n        top_name = nm\nprint(f"TOP: {top_name} ({top_m})")\nprint(f"AVG: {s / n:.2f}")`,
+      `int n = Integer.parseInt(sc.nextLine().trim());\nString topName = ""; int topM = -1; double s = 0.0;\nfor (int i = 0; i < n; i++) {\n    String[] p = sc.nextLine().trim().split(",");\n    int m = Integer.parseInt(p[1]); s += m;\n    if (m > topM) { topM = m; topName = p[0]; }\n}\nSystem.out.println("TOP: " + topName + " (" + topM + ")");\nSystem.out.println("AVG: " + String.format("%.2f", s / n));`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = Number(lines[0]);\nlet topName = '', topM = -1, s = 0;\nfor (let i = 0; i < n; i++) {\n  const [nm, mk] = lines[1 + i].trim().split(',');\n  const m = Number(mk); s += m;\n  if (m > topM) { topM = m; topName = nm; }\n}\nconsole.log(\`TOP: \${topName} (\${topM})\`);\nconsole.log(\`AVG: \${(s / n).toFixed(2)}\`);`,
+    ),
+    explanation: 'Accumulating sum and tracking max in one pass produces topper and class average efficiently.',
+    tests: [
+      {input: '3\nAsha,90\nBen,80\nCara,100', expected: 'TOP: Cara (100)\nAVG: 90.00'},
+      {input: '2\nDev,75\nIra,85', expected: 'TOP: Ira (85)\nAVG: 80.00', hidden: true},
+    ],
+  },
+  {
+    id: 239,
+    slug: 'oop-real-inventory-restock',
+    title: 'Inventory CSV Restock Alert',
+    kind: 'WRITE',
+    section: 'FILES_IO',
+    module: 'CSV Processing',
+    topic: 'CSV Threshold Alert',
+    lecture: 7,
+    difficulty: 'Easy',
+    description:
+      'Read N inventory CSV rows ("item,stock,reorderLevel"). Print "RESTOCK <item>" whenever stock < reorderLevel, or "ALL_OK" if no item needs restocking.',
+    inputFormat: 'Line 1: N. Next N lines: "item,stock,reorderLevel".',
+    outputFormat: 'Alert lines or "ALL_OK".',
+    templates: makeTemplates(
+      `# Inventory CSV Restock Alert\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Inventory CSV Restock Alert`,
+      `// Inventory CSV Restock Alert\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `n = int(input().strip())\nalerts = []\nfor _ in range(n):\n    item, st, rl = input().strip().split(",")\n    if int(st) < int(rl):\n        alerts.append(f"RESTOCK {item}")\nprint("\\n".join(alerts) if alerts else "ALL_OK")`,
+      `int n = Integer.parseInt(sc.nextLine().trim());\nint cnt = 0;\nfor (int i = 0; i < n; i++) {\n    String[] p = sc.nextLine().trim().split(",");\n    if (Integer.parseInt(p[1]) < Integer.parseInt(p[2])) { System.out.println("RESTOCK " + p[0]); cnt++; }\n}\nif (cnt == 0) System.out.println("ALL_OK");`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = Number(lines[0]);\nconst out = [];\nfor (let i = 0; i < n; i++) {\n  const [item, st, rl] = lines[1 + i].trim().split(',');\n  if (Number(st) < Number(rl)) out.push(\`RESTOCK \${item}\`);\n}\nconsole.log(out.length ? out.join('\\n') : 'ALL_OK');`,
+    ),
+    explanation: 'Warehouse monitors flag low-stock SKUs strictly below their reorder threshold.',
+    tests: [
+      {input: '3\nSoap,4,10\nRice,20,10\nOil,2,5', expected: 'RESTOCK Soap\nRESTOCK Oil'},
+      {input: '2\nTea,15,10\nSalt,10,10', expected: 'ALL_OK', hidden: true},
+    ],
+  },
+  {
+    id: 240,
+    slug: 'oop-real-json-receipt',
+    title: 'JSON Order Receipt Builder',
+    kind: 'WRITE',
+    section: 'FILES_IO',
+    module: 'JSON Processing',
+    topic: 'JSON Receipt',
+    lecture: 7,
+    difficulty: 'Easy',
+    description:
+      'Parse a JSON line with "item", "qty", "price", and "taxPct". Print "<item> x<qty> = <total>" where total = qty * price * (1 + taxPct/100) rounded to 2 decimals.',
+    inputFormat: 'One line: valid JSON object.',
+    outputFormat: 'One receipt line.',
+    templates: makeTemplates(
+      `# JSON Order Receipt Builder\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: JSON Order Receipt Builder`,
+      `// JSON Order Receipt Builder\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: {
+      python: `import json\nd = json.loads(input().strip())\ntot = d["qty"] * d["price"] * (1.0 + d["taxPct"] / 100.0)\nprint(f"{d['item']} x{d['qty']} = {tot:.2f}")`,
+      java: makeJavaWithHelpers(
+        `static String getVal(String json, String key) {\n    String tok = "\\"" + key + "\\"";\n    int idx = json.indexOf(tok);\n    int start = json.indexOf(":", idx) + 1;\n    while (start < json.length() && json.charAt(start) == ' ') start++;\n    if (json.charAt(start) == '"') return json.substring(start + 1, json.indexOf('"', start + 1));\n    int end = start;\n    while (end < json.length() && json.charAt(end) != ',' && json.charAt(end) != '}') end++;\n    return json.substring(start, end).trim();\n}`,
+        `String raw = sc.nextLine().trim();\nString item = getVal(raw, "item");\nint qty = Integer.parseInt(getVal(raw, "qty"));\ndouble price = Double.parseDouble(getVal(raw, "price"));\ndouble tax = Double.parseDouble(getVal(raw, "taxPct"));\ndouble tot = qty * price * (1.0 + tax / 100.0);\nSystem.out.println(item + " x" + qty + " = " + String.format("%.2f", tot));`,
+      ),
+      javascript: `const d = JSON.parse(require('fs').readFileSync(0, 'utf8').trim());\nconst tot = d.qty * d.price * (1 + d.taxPct / 100);\nconsole.log(\`\${d.item} x\${d.qty} = \${tot.toFixed(2)}\`);`,
+    },
+    explanation: 'Deserializing structured JSON payloads into typed fields allows accurate tax-inclusive receipt generation.',
+    tests: [
+      {input: '{"item":"Headphones","qty":2,"price":1000,"taxPct":18}', expected: 'Headphones x2 = 2360.00'},
+      {input: '{"item":"Book","qty":3,"price":200,"taxPct":0}', expected: 'Book x3 = 600.00', hidden: true},
+    ],
+  },
+  {
+    id: 241,
+    slug: 'oop-real-ledger-audit',
+    title: 'Bank Ledger Stream & Closing Balance',
+    kind: 'WRITE',
+    section: 'FILES_IO',
+    module: 'File Read & Write',
+    topic: 'Buffered Ledger',
+    lecture: 7,
+    difficulty: 'Easy',
+    description:
+      'Replay a ledger file containing N entries: "CREDIT <amt>" or "DEBIT <amt>" starting from balance 0. Print each running entry count and closing balance as "TXNS=<N> BAL=<balance>".',
+    inputFormat: 'Line 1: N. Next N lines: "<CREDIT|DEBIT> <amt>".',
+    outputFormat: 'One line: "TXNS=<N> BAL=<balance>".',
+    templates: makeTemplates(
+      `# Bank Ledger Stream & Closing Balance\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Bank Ledger Stream & Closing Balance`,
+      `// Bank Ledger Stream & Closing Balance\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `n = int(input().strip())\nbal = 0\nfor _ in range(n):\n    t, amt = input().split()\n    bal += int(amt) if t == "CREDIT" else -int(amt)\nprint(f"TXNS={n} BAL={bal}")`,
+      `int n = sc.nextInt(); int bal = 0;\nfor (int i = 0; i < n; i++) {\n    String t = sc.next(); int amt = sc.nextInt();\n    bal += t.equals("CREDIT") ? amt : -amt;\n}\nSystem.out.println("TXNS=" + n + " BAL=" + bal);`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = Number(lines[0]); let bal = 0;\nfor (let i = 0; i < n; i++) {\n  const [t, a] = lines[1 + i].trim().split(/\\s+/);\n  bal += t === 'CREDIT' ? Number(a) : -Number(a);\n}\nconsole.log(\`TXNS=\${n} BAL=\${bal}\`);`,
+    ),
+    explanation: 'Replaying append-only CREDIT/DEBIT ledger entries reproduces the exact closing account balance.',
+    tests: [
+      {input: '3\nCREDIT 1000\nDEBIT 250\nCREDIT 500', expected: 'TXNS=3 BAL=1250'},
+      {input: '2\nCREDIT 400\nDEBIT 450', expected: 'TXNS=2 BAL=-50', hidden: true},
+    ],
+  },
+
+  // =========================================================================
+  // REAL-WORLD EXCEPTIONS & LOGGING (242–245) — 4 Problems
+  // =========================================================================
+  {
+    id: 242,
+    slug: 'oop-real-password-validator',
+    title: 'Password Strength Validator (Exceptions)',
+    kind: 'WRITE',
+    section: 'EXCEPTIONS',
+    module: 'Try-Except-Finally',
+    topic: 'Validation Exceptions',
+    lecture: 8,
+    difficulty: 'Easy',
+    description:
+      'Validate a password by raising/throwing specific errors: length < 8 -> "TOO_SHORT", no digit -> "NO_DIGIT", no uppercase -> "NO_UPPER". Print "STRONG" or the exact error message.',
+    inputFormat: 'One line: password string.',
+    outputFormat: 'One line: "STRONG" or error code.',
+    templates: makeTemplates(
+      `# Password Strength Validator (Exceptions)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Password Strength Validator (Exceptions)`,
+      `// Password Strength Validator (Exceptions)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `pw = input().strip()\ntry:\n    if len(pw) < 8:\n        raise ValueError("TOO_SHORT")\n    if not any(ch.isdigit() for ch in pw):\n        raise ValueError("NO_DIGIT")\n    if not any(ch.isupper() for ch in pw):\n        raise ValueError("NO_UPPER")\n    print("STRONG")\nexcept ValueError as e:\n    print(str(e))`,
+      `String pw = sc.nextLine().trim();\ntry {\n    if (pw.length() < 8) throw new IllegalArgumentException("TOO_SHORT");\n    boolean hasD = false, hasU = false;\n    for (int i = 0; i < pw.length(); i++) {\n        if (Character.isDigit(pw.charAt(i))) hasD = true;\n        if (Character.isUpperCase(pw.charAt(i))) hasU = true;\n    }\n    if (!hasD) throw new IllegalArgumentException("NO_DIGIT");\n    if (!hasU) throw new IllegalArgumentException("NO_UPPER");\n    System.out.println("STRONG");\n} catch (IllegalArgumentException e) {\n    System.out.println(e.getMessage());\n}`,
+      `const pw = require('fs').readFileSync(0, 'utf8').trim();\ntry {\n  if (pw.length < 8) throw new Error('TOO_SHORT');\n  if (!/\\d/.test(pw)) throw new Error('NO_DIGIT');\n  if (!/[A-Z]/.test(pw)) throw new Error('NO_UPPER');\n  console.log('STRONG');\n} catch (e) { console.log(e.message); }`,
+    ),
+    explanation: 'Throwing explicit error codes enforces ordered password policy checks with clean failure reporting.',
+    tests: [
+      {input: 'Secret12', expected: 'STRONG'},
+      {input: 'abc1', expected: 'TOO_SHORT'},
+      {input: 'abcdefgh', expected: 'NO_DIGIT'},
+      {input: 'abcdefg1', expected: 'NO_UPPER', hidden: true},
+    ],
+  },
+  {
+    id: 243,
+    slug: 'oop-real-checkout-errors',
+    title: 'Checkout Validation (Stock & Balance)',
+    kind: 'WRITE',
+    section: 'EXCEPTIONS',
+    module: 'Try-Except-Finally',
+    topic: 'Business Exceptions',
+    lecture: 8,
+    difficulty: 'Easy',
+    description:
+      'Validate an order given stock, qty, unitPrice, and walletBalance. Raise "OUT_OF_STOCK" if qty > stock, "LOW_BALANCE" if qty * unitPrice > walletBalance; else print "ORDER_PLACED". Always print "AUDIT_LOGGED" in finally.',
+    inputFormat: 'One line: "stock qty unitPrice walletBalance".',
+    outputFormat: 'Line 1: result. Line 2: "AUDIT_LOGGED".',
+    templates: makeTemplates(
+      `# Checkout Validation (Stock & Balance)\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Checkout Validation (Stock & Balance)`,
+      `// Checkout Validation (Stock & Balance)\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `stock, qty, price, bal = map(int, input().split())\ntry:\n    if qty > stock:\n        raise ValueError("OUT_OF_STOCK")\n    if qty * price > bal:\n        raise ValueError("LOW_BALANCE")\n    print("ORDER_PLACED")\nexcept ValueError as e:\n    print(str(e))\nfinally:\n    print("AUDIT_LOGGED")`,
+      `int stock = sc.nextInt(), qty = sc.nextInt(), price = sc.nextInt(), bal = sc.nextInt();\ntry {\n    if (qty > stock) throw new IllegalStateException("OUT_OF_STOCK");\n    if (qty * price > bal) throw new IllegalStateException("LOW_BALANCE");\n    System.out.println("ORDER_PLACED");\n} catch (IllegalStateException e) {\n    System.out.println(e.getMessage());\n} finally {\n    System.out.println("AUDIT_LOGGED");\n}`,
+      `const [stock, qty, price, bal] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\ntry {\n  if (qty > stock) throw new Error('OUT_OF_STOCK');\n  if (qty * price > bal) throw new Error('LOW_BALANCE');\n  console.log('ORDER_PLACED');\n} catch (e) { console.log(e.message); }\nfinally { console.log('AUDIT_LOGGED'); }`,
+    ),
+    explanation: 'Every checkout attempt—accepted or rejected—guarantees an audit log entry inside finally.',
+    tests: [
+      {input: '10 2 100 500', expected: 'ORDER_PLACED\nAUDIT_LOGGED'},
+      {input: '1 3 100 500', expected: 'OUT_OF_STOCK\nAUDIT_LOGGED'},
+      {input: '5 4 100 250', expected: 'LOW_BALANCE\nAUDIT_LOGGED', hidden: true},
+    ],
+  },
+  {
+    id: 244,
+    slug: 'oop-real-batch-csv-parser',
+    title: 'Fault-Tolerant Batch CSV Parser',
+    kind: 'WRITE',
+    section: 'EXCEPTIONS',
+    module: 'Try-Except-Finally',
+    topic: 'Skip Corrupt Records',
+    lecture: 8,
+    difficulty: 'Medium',
+    description:
+      'Read N raw CSV lines expected to be "<item>,<intQty>". Valid lines add to totalQty; malformed lines (wrong field count or non-integer qty) increment skipped count. Print "QTY=<total> SKIPPED=<skipped>".',
+    inputFormat: 'Line 1: N. Next N lines: raw CSV lines.',
+    outputFormat: 'One summary line.',
+    templates: makeTemplates(
+      `# Fault-Tolerant Batch CSV Parser\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Fault-Tolerant Batch CSV Parser`,
+      `// Fault-Tolerant Batch CSV Parser\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `n = int(input().strip())\ntot = 0\nskip = 0\nfor _ in range(n):\n    line = input().strip()\n    try:\n        parts = line.split(",")\n        if len(parts) != 2:\n            raise ValueError("bad")\n        q_str = parts[1].strip()\n        if not (q_str.isdigit() or (q_str.startswith("-") and q_str[1:].isdigit())):\n            raise ValueError("bad")\n        tot += int(q_str)\n    except ValueError:\n        skip += 1\nprint(f"QTY={tot} SKIPPED={skip}")`,
+      `int n = Integer.parseInt(sc.nextLine().trim());\nint tot = 0, skip = 0;\nfor (int i = 0; i < n; i++) {\n    String line = sc.nextLine().trim();\n    try {\n        String[] parts = line.split(",");\n        if (parts.length != 2) throw new NumberFormatException("bad");\n        tot += Integer.parseInt(parts[1].trim());\n    } catch (NumberFormatException e) {\n        skip++;\n    }\n}\nSystem.out.println("QTY=" + tot + " SKIPPED=" + skip);`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = Number(lines[0]); let tot = 0, skip = 0;\nfor (let i = 0; i < n; i++) {\n  try {\n    const parts = lines[1 + i].trim().split(',');\n    if (parts.length !== 2 || !/^-?\\d+$/.test(parts[1].trim())) throw new Error('bad');\n    tot += parseInt(parts[1].trim(), 10);\n  } catch (e) { skip++; }\n}\nconsole.log(\`QTY=\${tot} SKIPPED=\${skip}\`);`,
+    ),
+    explanation: 'Wrapping per-row parsing inside try/except prevents one corrupt record from aborting the entire batch import.',
+    tests: [
+      {input: '4\nPen,5\nbad_row\nBook,ten\nMug,3', expected: 'QTY=8 SKIPPED=2'},
+      {input: '2\nA,10\nB,20', expected: 'QTY=30 SKIPPED=0', hidden: true},
+    ],
+  },
+  {
+    id: 245,
+    slug: 'oop-real-log-aggregator-alert',
+    title: 'Log Severity Aggregator & Alert',
+    kind: 'WRITE',
+    section: 'EXCEPTIONS',
+    module: 'Logging & Severity',
+    topic: 'Log Monitoring',
+    lecture: 8,
+    difficulty: 'Easy',
+    description:
+      'Count INFO, ERROR, and CRITICAL entries from N log lines ("<LEVEL> <msg>"). Print "INFO=<i> ERROR=<e> CRITICAL=<c>", and print an extra line "ALERT" if CRITICAL > 0.',
+    inputFormat: 'Line 1: N. Next N lines: "<LEVEL> <msg>".',
+    outputFormat: 'Summary line, plus optional "ALERT".',
+    templates: makeTemplates(
+      `# Log Severity Aggregator & Alert\n# Read input using input() and write your solution here\nline = input().strip()`,
+      `// Read input with sc and solve: Log Severity Aggregator & Alert`,
+      `// Log Severity Aggregator & Alert\nconst raw = require('fs').readFileSync(0, 'utf8').trim();\n// Write your solution here`,
+    ),
+    solutions: makeSolutions(
+      `n = int(input().strip())\ninfo = 0\nerr = 0\ncrit = 0\nfor _ in range(n):\n    lvl = input().split()[0]\n    if lvl == "INFO": info += 1\n    elif lvl == "ERROR": err += 1\n    elif lvl == "CRITICAL": crit += 1\nprint(f"INFO={info} ERROR={err} CRITICAL={crit}")\nif crit > 0:\n    print("ALERT")`,
+      `int n = Integer.parseInt(sc.nextLine().trim());\nint info = 0, err = 0, crit = 0;\nfor (int i = 0; i < n; i++) {\n    String lvl = sc.nextLine().trim().split("\\\\s+")[0];\n    if (lvl.equals("INFO")) info++;\n    else if (lvl.equals("ERROR")) err++;\n    else if (lvl.equals("CRITICAL")) crit++;\n}\nSystem.out.println("INFO=" + info + " ERROR=" + err + " CRITICAL=" + crit);\nif (crit > 0) System.out.println("ALERT");`,
+      `const lines = require('fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst n = Number(lines[0]); let info = 0, err = 0, crit = 0;\nfor (let i = 0; i < n; i++) {\n  const lvl = lines[1 + i].trim().split(/\\s+/)[0];\n  if (lvl === 'INFO') info++;\n  else if (lvl === 'ERROR') err++;\n  else if (lvl === 'CRITICAL') crit++;\n}\nconsole.log(\`INFO=\${info} ERROR=\${err} CRITICAL=\${crit}\`);\nif (crit > 0) console.log('ALERT');`,
+    ),
+    explanation: 'Production monitoring pipelines aggregate severity counts and escalate alerts whenever CRITICAL logs appear.',
+    tests: [
+      {input: '4\nINFO boot\nERROR db timeout\nINFO retry\nCRITICAL disk full', expected: 'INFO=2 ERROR=1 CRITICAL=1\nALERT'},
+      {input: '2\nINFO ok\nERROR minor', expected: 'INFO=1 ERROR=1 CRITICAL=0', hidden: true},
+    ],
+  },
+];
